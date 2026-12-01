@@ -4,7 +4,7 @@ All notable changes to the cmmn-lens plugin and its server package
 (`@jylups/cmmn-lens-server`), which are released together with the same
 version.
 
-## Unreleased
+## 0.5.0 (2026-12-01)
 
 - Simple view: BPMN and CMMN pages switch between the diagram and a Simple view of the process or case plan, drawn with `@jylups/flowable-simple-view` 0.1.0: plain boxes with who works each task, which screen it shows, the branches in words and what starts each case plan item (#78). It follows the file, shows the file even when the diagram can't open it (a file with no diagram layout, say), keeps the selection in step with the diagram (a click on a box selects its element for `get_selection`), and marks the agent's highlight. Edit mode edits the diagram, so the switch is hidden while editing
 - `open_view` takes `view: "simple"` to open a BPMN or CMMN page on the Simple view; the skill opens it when explaining a model to someone who doesn't read diagrams
