@@ -66,6 +66,8 @@ export { rootNamespace };
  *   XML (importXML, saveXML) when left out
  * @property {Record<string, string>} moddleExtensions descriptors the page
  *   fetches and passes to the viewer, by name
+ * @property {'process'|'case'} [simpleView] the page offers the Simple view
+ *   of a process or a case plan beside the diagram; without it, no Simple view
  * @property {{ script: string, styles: string[], global: string }} [editor]
  *   the editor bundle, loaded on Edit: its global is `{ Modeler, modules,
  *   options?({ canvas, properties }) }`; without it the page has no Edit button

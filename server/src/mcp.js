@@ -29,9 +29,14 @@ export function createMcpServer(views) {
     description:
       'Opens an interactive viewer for a local model file and returns its URL on localhost, with the file\'s ' +
       'model type. Show the URL in a browser pane or a browser to see the diagram. ' +
-      'Calling it again for the same file returns the same URL. ' + ACCEPTED,
+      'Calling it again for the same file returns the same URL. ' +
+      'For a BPMN process or a CMMN case plan, view "simple" opens the Simple view first: the model as plain boxes, ' +
+      'with who works each task, which screen it shows, the branches in words and what starts each case plan item. ' +
+      'It suits explaining a model to someone who doesn\'t read diagrams; the page switches between the two. ' + ACCEPTED,
     inputSchema: {
-      path: z.string().min(1).describe('Path of the model file, absolute or relative to the working directory')
+      path: z.string().min(1).describe('Path of the model file, absolute or relative to the working directory'),
+      view: z.enum(['diagram', 'simple']).optional()
+        .describe('Which view the page shows first: the diagram (the default) or, for BPMN and CMMN, the Simple view')
     },
     outputSchema: {
       url: z.string().describe('The viewer page for the file'),
@@ -45,13 +50,23 @@ export function createMcpServer(views) {
       readOnlyHint: true,
       openWorldHint: false
     }
-  }, async ({ path }) => {
+  }, async ({ path, view: first }) => {
     try {
       const view = await views.open(path);
       const shown = relative(views.baseDir, view.path) || view.path;
+      const type = modelType(view.type);
+      const label = type?.label ?? view.type;
+      let text = `${label} viewer for ${shown}: ${view.url}`;
+
+      if (first === 'simple' && type?.page.simpleView) {
+        view.url += '&view=simple';
+        text = `${label} viewer for ${shown}, opening on the Simple view: ${view.url}`;
+      } else if (first === 'simple') {
+        text += ` (${label} files have no Simple view; the page shows the diagram)`;
+      }
 
       return {
-        content: [{ type: 'text', text: `${modelType(view.type)?.label ?? view.type} viewer for ${shown}: ${view.url}` }],
+        content: [{ type: 'text', text }],
         structuredContent: view
       };
     } catch (error) {

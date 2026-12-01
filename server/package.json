@@ -49,6 +49,7 @@
     "@jylups/cmmn-moddle": "6.1.1",
     "@jylups/flowable-bpmn-js": "0.1.1",
     "@jylups/flowable-bpmn-moddle": "0.1.1",
+    "@jylups/flowable-simple-view": "0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "bpmn-font": "0.13.0",
     "bpmn-moddle": "10.3.1",
