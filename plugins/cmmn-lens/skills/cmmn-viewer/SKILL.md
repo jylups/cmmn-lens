@@ -7,7 +7,7 @@ description: Show a local CMMN case model (.cmmn), BPMN process model (.bpmn, .b
 
 The cmmn-lens MCP server has these tools for local CMMN, BPMN, DMN and form files:
 
-- `open_view` opens a viewer for a file and returns its URL on `localhost` and the file's model type (`cmmn`, `bpmn`, `dmn` or `form`). The page follows the file: each time the file changes, the diagram updates within a second, keeping the user's zoom and position. Calling it again for the same file returns the same URL (`isReused: true`).
+- `open_view` opens a viewer for a file and returns its URL on `localhost` and the file's model type (`cmmn`, `bpmn`, `dmn` or `form`). The page follows the file: each time the file changes, the diagram updates within a second, keeping the user's zoom and position. Calling it again for the same file returns the same URL (`isReused: true`). BPMN and CMMN pages also have a Simple view, which the user switches to beside the diagram: the process or case plan as plain boxes, with who works each task, which screen it shows, the branches in words and what starts each case plan item. `view: "simple"` opens the page on it.
 - `validate` parses a file the way the viewer does, with the CMMN, BPMN or DMN descriptors and the Flowable ones, and lists the problems with their element ids and lines.
 - `highlight` marks elements in a viewer and scrolls them into view, until the file changes again.
 - `get_changes` returns what the user changed and saved in a viewer since you last looked: elements added, removed and changed, and how many shapes moved. Each change is returned once.
@@ -24,6 +24,8 @@ As soon as you work on a local `.cmmn`, `.bpmn`, `.bpmn20.xml`, `.dmn` or `.form
    - If you have a built-in browser pane (the Claude desktop app's browser tools, such as `preview_start` with a `url`), open the URL there, so the diagram sits beside the chat.
    - Otherwise, give the URL as a link and say it opens the diagram in a browser.
 3. Don't open the view again for the same file in the same session: the page already follows every change. If the user closed it, give them the URL again.
+
+When you explain a BPMN process or a CMMN case plan to someone who doesn't read diagrams (a business analyst, say, or when they ask what happens in plain words), open it with `view: "simple"` and walk through the boxes; the user can switch to the diagram on the page. A click on a box selects its element, as in the diagram, and `highlight` marks boxes too.
 
 For a new file, write it first (with a diagram, see below), then open the view.
 

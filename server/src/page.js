@@ -15,7 +15,7 @@
  * @returns {string}
  */
 export function renderPage({ name, path, diagramUrl, eventsUrl, selectionUrl, describeUrl, saveUrl, type }) {
-  const { styles, scripts, viewer, viewerOptions, callbacks, moddleExtensions, editor, format = 'xml' } = type.page;
+  const { styles, scripts, viewer, viewerOptions, callbacks, moddleExtensions, editor, simpleView, format = 'xml' } = type.page;
   const config = jsonForScript({
     name,
     type: type.id,
@@ -29,10 +29,26 @@ export function renderPage({ name, path, diagramUrl, eventsUrl, selectionUrl, de
     callbacks,
     format,
     moddleExtensions,
-    editor: editor ?? null
+    editor: editor ?? null,
+    simpleView: simpleView ?? null
   });
   const styleLinks = styles.map(href => `  <link rel="stylesheet" href="${escapeHtml(href)}">\n`).join('');
   const viewerScripts = scripts.map(src => `  <script src="${escapeHtml(src)}"></script>\n`).join('');
+  // BPMN and CMMN: a switch between the diagram and the Simple view, and the
+  // Simple view's own pane, script and styles
+  const simpleStyles = simpleView ? '  <link rel="stylesheet" href="/assets/simple-view.css">\n' : '';
+  const simpleScript = simpleView ? '  <script src="/assets/simple-view.js"></script>\n' : '';
+  const viewSwitch = simpleView
+    ? `
+    <span class="views" id="views" role="group" aria-label="View">
+      <button type="button" id="view-diagram" aria-pressed="true">Diagram</button>
+      <button type="button" id="view-simple" aria-pressed="false" title="The ${simpleView === 'case' ? 'case plan' : 'process'} as plain boxes: who works each task, which screen it shows, and what starts it">Simple view</button>
+    </span>`
+    : '';
+  const simplePane = simpleView
+    ? `
+    <div class="simple-view" id="simple-view" role="region" aria-label="Simple view" data-fsv-theme="light" hidden></div>`
+    : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -41,11 +57,11 @@ export function renderPage({ name, path, diagramUrl, eventsUrl, selectionUrl, de
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>${escapeHtml(name)} · cmmn-lens</title>
-${styleLinks}  <link rel="stylesheet" href="/assets/viewer.css">
+${styleLinks}${simpleStyles}  <link rel="stylesheet" href="/assets/viewer.css">
 </head>
 <body data-model-type="${escapeHtml(type.id)}">
   <header class="bar">
-    <span class="file" title="${escapeHtml(path)}">${escapeHtml(name)}</span>
+    <span class="file" title="${escapeHtml(path)}">${escapeHtml(name)}</span>${viewSwitch}
     <span class="status" id="status" role="status">Opening…</span>
     <span class="actions">
       <button type="button" id="edit" hidden>Edit</button>
@@ -63,7 +79,7 @@ ${styleLinks}  <link rel="stylesheet" href="/assets/viewer.css">
     <ul id="problems-list"></ul>
   </details>
   <div class="workspace">
-    <main class="canvas" id="canvas"></main>
+    <main class="canvas" id="canvas"></main>${simplePane}
     <aside class="properties" id="properties" aria-label="Properties of the selection">
       <div class="properties-head">
         <h2 id="properties-title">Properties</h2>
@@ -76,7 +92,7 @@ ${styleLinks}  <link rel="stylesheet" href="/assets/viewer.css">
     </aside>
   </div>
   <script id="cmmn-lens-config" type="application/json">${config}</script>
-${viewerScripts}  <script src="/assets/properties.js"></script>
+${viewerScripts}${simpleScript}  <script src="/assets/properties.js"></script>
   <script src="/assets/viewer.js"></script>
 </body>
 </html>

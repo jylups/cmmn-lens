@@ -60,7 +60,7 @@ describe('saving from the page', () => {
     });
     assert.match(html, /<body data-model-type="cmmn">/);
     assert.match(html, /<link rel="stylesheet" href="\/assets\/cmmn-js-touch\.css">/);
-    assert.match(html, /<script src="\/assets\/cmmn-navigated-viewer\.js"><\/script>\n {2}<script src="\/assets\/properties\.js">/);
+    assert.match(html, /<script src="\/assets\/cmmn-navigated-viewer\.js"><\/script>\n {2}<script src="\/assets\/simple-view\.js"><\/script>\n {2}<script src="\/assets\/properties\.js">/);
     assert.doesNotMatch(html, /<(script|link)[^>]*(editor\.js|properties-panel\.css)/, 'the editor loads on Edit only');
   });
 

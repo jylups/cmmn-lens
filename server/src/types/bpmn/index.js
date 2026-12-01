@@ -281,6 +281,7 @@ export default {
     callbacks: false,
     // the Flowable descriptor is built into flowable-bpmn-js
     moddleExtensions: {},
+    simpleView: 'process',
     editor: {
       script: '/assets/build/bpmn/editor.js',
       styles: ['/assets/bpmn/properties-panel.css', '/assets/bpmn/bpmn-js-bpmnlint.css', '/assets/bpmn/flowable-bpmn-js-touch.css'],
