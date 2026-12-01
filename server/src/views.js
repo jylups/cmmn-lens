@@ -24,6 +24,8 @@ const ASSETS = new Map([
   ['/assets/properties.js', join(PUBLIC_DIR, 'properties.js')],
   ['/assets/viewer.js', join(PUBLIC_DIR, 'viewer.js')],
   ['/assets/viewer.css', join(PUBLIC_DIR, 'viewer.css')],
+  ['/assets/simple-view.js', join(PUBLIC_DIR, 'build', 'simple-view.js')],
+  ['/assets/simple-view.css', join(PUBLIC_DIR, 'vendor', 'simple-view.css')],
   ...MODEL_TYPES.flatMap(type => Object.entries(type.assets).map(([url, file]) => [url, join(PUBLIC_DIR, file)]))
 ]);
 

@@ -70,6 +70,20 @@
   // replace a newer one
   var propertiesRequest = 0;
 
+  // the Simple view (BPMN and CMMN): the model as plain boxes, drawn by
+  // @jylups/flowable-simple-view from the newest version of the file, in a
+  // pane the page switches to from the diagram (config.simpleView says
+  // whether the page has it, and whether it draws a process or a case plan)
+  var SELECTED = 'cmmn-lens-selected';
+  var simpleEl = document.getElementById('simple-view');
+  var viewsEl = document.getElementById('views');
+  var diagramTabEl = document.getElementById('view-diagram');
+  var simpleTabEl = document.getElementById('view-simple');
+  var simpleView = null;
+  var simpleXml = null;
+  var simpleShownXml = null;
+  var pageView = 'diagram';
+
   function setStatus(text, kind) {
     statusEl.textContent = text;
     statusEl.setAttribute('data-kind', kind || 'ok');
@@ -320,6 +334,7 @@
       selectedIds = ids;
       postSelection();
       refreshProperties();
+      markSimple(false);
     }
   }
 
@@ -497,6 +512,9 @@
       shownHighlight = null;
       shownVersion = version;
       showProblems(result.error, result.warnings);
+      // the Simple view reads the file on its own: it shows this version even
+      // when the diagram can't, or says why it can't either
+      setSimpleXml(xml);
 
       if (!result.error) {
         lastGood = xml;
@@ -615,6 +633,7 @@
     });
 
     shownHighlight = null;
+    markSimple(false);
   }
 
   /**
@@ -644,6 +663,7 @@
     });
 
     scrollTo(elements);
+    markSimple(true);
 
     if (!canvas) {
       // a decision table: mark the rows and columns, and bring the first into view
@@ -659,6 +679,113 @@
         nodes[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
     }
+  }
+
+  function isSimple() {
+    return pageView === 'simple';
+  }
+
+  /** Gives the Simple view the newest XML of the file; it draws it while it is shown. */
+  function setSimpleXml(xml) {
+    if (!config.simpleView) {
+      return;
+    }
+
+    simpleXml = xml;
+    drawSimple();
+  }
+
+  function drawSimple() {
+    var render = window.CmmnLensSimpleView && window.CmmnLensSimpleView[config.simpleView];
+
+    if (!isSimple() || !simpleXml || !render) {
+      return;
+    }
+
+    if (simpleXml !== simpleShownXml) {
+      if (simpleView) {
+        simpleView.update(simpleXml);
+      } else {
+        simpleView = render(simpleEl, simpleXml);
+      }
+
+      simpleShownXml = simpleXml;
+    }
+
+    markSimple(false);
+  }
+
+  /**
+   * Marks the Simple view's boxes of the selected elements and of the ones
+   * the agent points at (by their own ids, and by the ids of the diagram
+   * elements they were drawn as), and brings the first pointed-at box into
+   * view when asked to.
+   */
+  function markSimple(scroll) {
+    if (!simpleView || !isSimple()) {
+      return;
+    }
+
+    var pointed = shownHighlight ? shownHighlight.ids.concat(idsOf(elementsOf(shownHighlight.ids))) : [];
+    var first = null;
+
+    Array.prototype.forEach.call(simpleEl.querySelectorAll('[data-id]'), function(node) {
+      var id = node.getAttribute('data-id');
+      var isPointed = pointed.indexOf(id) >= 0;
+
+      node.classList.toggle(SELECTED, selectedIds.indexOf(id) >= 0);
+      node.classList.toggle(HIGHLIGHT_MARKER, isPointed);
+      first = first || (isPointed ? node : null);
+    });
+
+    if (scroll && first && first.scrollIntoView) {
+      first.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  /** Shows the diagram or the Simple view ('diagram' or 'simple'). */
+  function setPageView(view) {
+    pageView = view === 'simple' && config.simpleView ? 'simple' : 'diagram';
+
+    var simple = isSimple();
+
+    canvasEl.hidden = simple;
+    document.body.classList.toggle('is-simple', simple);
+
+    if (simpleEl) {
+      simpleEl.hidden = !simple;
+      diagramTabEl.setAttribute('aria-pressed', String(!simple));
+      simpleTabEl.setAttribute('aria-pressed', String(simple));
+    }
+
+    if (simple) {
+      drawSimple();
+
+      return;
+    }
+
+    var canvas = service('canvas');
+
+    if (canvas && hasSize()) {
+      canvas.resized();
+    }
+  }
+
+  /** A click on a box of the Simple view selects its element, as a click in the diagram does. */
+  function onSimpleClick(event) {
+    var node = event.target.closest ? event.target.closest('[data-id]') : null;
+    var ids = node ? [node.getAttribute('data-id')] : [];
+
+    if (sameIds(ids, selectedIds)) {
+      return;
+    }
+
+    selectedIds = ids;
+    // selects the elements in the diagram too; one the diagram doesn't draw drops out
+    restoreSelection();
+    postSelection();
+    refreshProperties();
+    markSimple(false);
   }
 
   function fetchDiagram() {
@@ -782,6 +909,11 @@
     doneButton.hidden = mode !== 'edit';
     saveButton.disabled = !isDirty || isSaving;
     document.body.classList.toggle('is-editing', mode === 'edit');
+
+    if (viewsEl) {
+      // edit mode edits the diagram: the Simple view waits for the saved file
+      viewsEl.hidden = mode === 'edit';
+    }
     propertiesBodyEl.hidden = mode === 'edit';
     propertiesEditorEl.hidden = mode !== 'edit';
   }
@@ -955,6 +1087,7 @@
       return;
     }
 
+    setPageView('diagram');
     setStatus('Opening the editor…');
 
     loadEditor().then(function() {
@@ -1096,6 +1229,15 @@
         save();
       }
     });
+
+    if (simpleEl) {
+      diagramTabEl.addEventListener('click', function() { setPageView('diagram'); });
+      simpleTabEl.addEventListener('click', function() { setPageView('simple'); });
+      simpleEl.addEventListener('click', onSimpleClick);
+    }
+
+    // open_view can ask for the Simple view first (?view=simple)
+    setPageView(new URLSearchParams(window.location.search).get('view'));
 
     propertiesToggleEl.addEventListener('click', function() {
       setPropertiesOpen(propertiesEl.classList.contains('is-collapsed'));

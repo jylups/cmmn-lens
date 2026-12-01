@@ -65,6 +65,37 @@ test('open_view returns a working URL, and the web server stops with the MCP ser
   assert.fail('the web server is still answering after the MCP server closed');
 });
 
+test('open_view opens the Simple view first for a BPMN process or a CMMN case plan when asked', async () => {
+  const client = await connect();
+
+  try {
+    const cmmn = await client.callTool({ name: 'open_view', arguments: { path: 'claim.cmmn', view: 'simple' } });
+
+    assert.match(cmmn.structuredContent.url, /\?t=[0-9a-f]+&view=simple$/);
+    assert.match(cmmn.content[0].text, /^CMMN viewer for claim\.cmmn, opening on the Simple view: http:\/\/127\.0\.0\.1:\d+\/view\/[0-9a-f]+\?t=[0-9a-f]+&view=simple$/);
+
+    const bpmn = await client.callTool({ name: 'open_view', arguments: { path: 'holiday.bpmn20.xml', view: 'simple' } });
+
+    assert.match(bpmn.structuredContent.url, /&view=simple$/);
+
+    // the same view, and the same page without the parameter
+    const diagram = await client.callTool({ name: 'open_view', arguments: { path: 'claim.cmmn', view: 'diagram' } });
+    const plain = await client.callTool({ name: 'open_view', arguments: { path: 'claim.cmmn' } });
+
+    assert.equal(diagram.structuredContent.url, cmmn.structuredContent.url.replace('&view=simple', ''));
+    assert.equal(plain.structuredContent.url, diagram.structuredContent.url);
+    assert.equal(plain.structuredContent.isReused, true);
+
+    const dmn = await client.callTool({ name: 'open_view', arguments: { path: 'discount.dmn', view: 'simple' } });
+
+    assert.equal(dmn.isError, undefined);
+    assert.doesNotMatch(dmn.structuredContent.url, /view=/);
+    assert.match(dmn.content[0].text, /\(DMN files have no Simple view; the page shows the diagram\)$/);
+  } finally {
+    await client.close();
+  }
+});
+
 test('open_view reports a missing file as a tool error', async () => {
   const client = await connect();
 

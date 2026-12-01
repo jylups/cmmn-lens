@@ -330,3 +330,83 @@ body {
   background: #fff;
   cursor: pointer;
 }
+
+/* BPMN and CMMN: the switch between the diagram and the Simple view */
+.views {
+  flex: none;
+  display: inline-flex;
+  align-self: center;
+}
+
+.views[hidden] {
+  display: none;
+}
+
+.views button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.views button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.views button + button {
+  margin-left: -1px;
+  border-radius: 0 4px 4px 0;
+}
+
+.views button[aria-pressed="true"] {
+  position: relative;
+  border-color: #0e7490;
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.canvas[hidden] {
+  display: none;
+}
+
+/* the Simple view (@jylups/flowable-simple-view), which scrolls both ways */
+.simple-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+}
+
+.simple-view[hidden] {
+  display: none;
+}
+
+.simple-view [data-id] {
+  cursor: pointer;
+}
+
+.simple-view .fsv-stage[data-id] {
+  cursor: default;
+}
+
+.simple-view .cmmn-lens-selected {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* boxes the agent points at, in the same colours as in the diagram */
+.simple-view .fsv-box.cmmn-lens-highlight,
+.simple-view .fsv-mark.cmmn-lens-highlight {
+  border-color: #d97706;
+  background: #fef3c7;
+  box-shadow: 0 0 0 2px #d97706;
+}
+
+.simple-view .fsv-stage.cmmn-lens-highlight {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px #d97706;
+}

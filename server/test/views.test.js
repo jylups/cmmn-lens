@@ -118,6 +118,43 @@ describe('ViewServer', () => {
     }
   });
 
+  test('offers the Simple view on BPMN and CMMN pages only, and serves its files', async () => {
+    const pageOf = async file => {
+      const view = await views.open(file);
+      const html = await (await fetch(view.url)).text();
+      const config = JSON.parse(/<script id="cmmn-lens-config" type="application\/json">(.*?)<\/script>/.exec(html)[1]);
+
+      return { view, html, config };
+    };
+
+    for (const [file, kind] of [['claim.cmmn', 'case'], ['holiday.bpmn20.xml', 'process']]) {
+      const { html, config } = await pageOf(file);
+
+      assert.equal(config.simpleView, kind, file);
+      assert.match(html, /<button type="button" id="view-diagram" aria-pressed="true">Diagram<\/button>/, file);
+      assert.match(html, /<button type="button" id="view-simple" aria-pressed="false"[^>]*>Simple view<\/button>/, file);
+      assert.match(html, /<div class="simple-view" id="simple-view" role="region" aria-label="Simple view" data-fsv-theme="light" hidden><\/div>/, file);
+      assert.match(html, /<link rel="stylesheet" href="\/assets\/simple-view\.css">/, file);
+      assert.match(html, /<script src="\/assets\/simple-view\.js"><\/script>/, file);
+    }
+
+    for (const file of ['discount.dmn', 'request.form']) {
+      const { html, config } = await pageOf(file);
+
+      assert.equal(config.simpleView, null, file);
+      assert.doesNotMatch(html, /simple-view|view-simple/, file);
+    }
+
+    const origin = new URL((await views.open(CLAIM)).url).origin;
+
+    for (const [path, type] of [['/assets/simple-view.js', /^text\/javascript/], ['/assets/simple-view.css', /^text\/css/]]) {
+      const response = await fetch(origin + path);
+
+      assert.equal(response.status, 200, path);
+      assert.match(response.headers.get('content-type'), type, path);
+    }
+  });
+
   test('answers 404 for unknown paths and 405 for other methods', async () => {
     const view = await views.open(CLAIM);
     const origin = new URL(view.url).origin;

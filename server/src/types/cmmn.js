@@ -28,6 +28,7 @@ export default {
     viewer: 'CmmnJS',
     callbacks: true,
     moddleExtensions: { flowable: '/assets/flowable.json' },
+    simpleView: 'case',
     editor: {
       script: '/assets/build/cmmn/editor.js',
       styles: ['/assets/build/cmmn/properties-panel.css', '/assets/cmmn-js-flowable-tools.css'],

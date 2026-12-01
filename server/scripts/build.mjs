@@ -9,6 +9,8 @@
 //   and its styles; for DMN, in vendor/dmn: the dmn-js viewer bundle, its
 //   styles and the properties panel's; for forms, in vendor/form: the
 //   form-js viewer, editor and properties panel styles)
+// - public/build/simple-view.js and public/vendor/simple-view.css: the Simple
+//   view (@jylups/flowable-simple-view), which BPMN and CMMN pages load
 // - public/build/<type>/: what edit mode loads for each model type, built
 //   separately so a page loads only its own type's (for CMMN: editor.js, the
 //   Modeler and the Flowable properties panel, bundled, and
@@ -179,6 +181,24 @@ for (const type of TYPES) {
   }
 }
 
+// the Simple view, shared by the BPMN and CMMN pages
+const simpleView = await build({
+  entryPoints: [join(root, 'client', 'simple-view.js')],
+  outfile: join(root, 'public', 'build', 'simple-view.js'),
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  minify: true,
+  legalComments: 'eof',
+  metafile: true,
+  absWorkingDir: root,
+  logLevel: 'warning'
+});
+
+Object.assign(inputs, simpleView.metafile.inputs);
+await copyFile(require.resolve('@jylups/flowable-simple-view/simple-view.css'), join(root, 'public', 'vendor', 'simple-view.css'));
+
 const notices = await writeNotices({ root, inputs, out: join(root, 'THIRD_PARTY_NOTICES.md') });
 
-console.log(`built dist/server.mjs, public/vendor/ and public/build/ (${TYPES.map(type => type.id).join(', ')}); ${notices.file} lists ${notices.count} packages`);
+console.log(`built dist/server.mjs, public/vendor/ and public/build/ (${TYPES.map(type => type.id).join(', ')}, simple view); ${notices.file} lists ${notices.count} packages`);
